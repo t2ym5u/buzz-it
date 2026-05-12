@@ -1,0 +1,19 @@
+import adapter from "@sveltejs/adapter-static";
+
+export default {
+	kit: {
+		adapter: adapter({
+			pages: "build",
+			assets: "build",
+			fallback: "index.html",
+			precompress: false,
+		}),
+		prerender: {
+			handleHttpError: ({ path, message }) => {
+				// Les icônes PWA sont à générer séparément (pwa-asset-generator)
+				if (path.startsWith("/icons/")) return;
+				throw new Error(message);
+			},
+		},
+	},
+};
