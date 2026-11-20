@@ -135,7 +135,7 @@ export class RoomConnection {
 				break;
 			case "rejected":
 				this.status = "rejected";
-				this.error = msg.message;
+				this.error = msg.code ?? "unknown"; // code, traduit par la page
 				break;
 		}
 	}

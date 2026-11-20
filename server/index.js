@@ -81,7 +81,7 @@ export class BuzzRoom extends Server {
 	 */
 	async hello(conn, { role, token, name, color, control }) {
 		if (typeof token !== "string" || token.length < 16 || token.length > 64) {
-			return this.reject(conn, "Jeton invalide.");
+			return this.reject(conn, "bad-token");
 		}
 		const controls = role === "host" || control === true;
 		if (controls) {
@@ -111,8 +111,9 @@ export class BuzzRoom extends Server {
 		this.room = createRoom();
 	}
 
-	reject(conn, message) {
-		conn.send(JSON.stringify({ type: "rejected", message }));
+	/** `code` : clé d'erreur traduite par le client (error.<code>). */
+	reject(conn, code) {
+		conn.send(JSON.stringify({ type: "rejected", code }));
 		conn.close(4001, "Refusé");
 	}
 

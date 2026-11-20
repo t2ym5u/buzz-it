@@ -1,23 +1,24 @@
 <script>
+import { t } from "$lib/i18n/index.svelte.js";
 import { THEMES } from "$lib/themes.js";
 
 let { current, onPick } = $props();
 </script>
 
-<div class="theme-picker" role="group" aria-label="Thème">
-  {#each THEMES as t (t.id)}
+<div class="theme-picker" role="group" aria-label={t("theme.label")}>
+  {#each THEMES as theme (theme.id)}
     <button
       type="button"
       class="theme-opt"
-      class:selected={current === t.id}
-      aria-pressed={current === t.id}
-      onclick={() => onPick(t.id)}
+      class:selected={current === theme.id}
+      aria-pressed={current === theme.id}
+      onclick={() => onPick(theme.id)}
     >
       <span
         class="theme-swatch"
-        style:background={`linear-gradient(135deg, ${t.preview[0]} 50%, ${t.preview[1]} 50%)`}
+        style:background={`linear-gradient(135deg, ${theme.preview[0]} 50%, ${theme.preview[1]} 50%)`}
       ></span>
-      {t.label}
+      {t(`theme.${theme.id}`)}
     </button>
   {/each}
 </div>

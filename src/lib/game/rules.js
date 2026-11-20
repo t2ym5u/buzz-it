@@ -48,11 +48,11 @@ function newRound(n) {
 /**
  * L'hôte (écran animateur) se déclare. Le premier jeton gagne la place ;
  * le même jeton peut revenir après une déconnexion.
- * @returns {{ ok: boolean, error?: string }}
+ * @returns {{ ok: boolean, error?: string }} error : code traduit par le client
  */
 export function claimHost(room, token) {
 	if (room.hostToken && room.hostToken !== token) {
-		return { ok: false, error: "Cette partie a déjà un animateur." };
+		return { ok: false, error: "host-taken" };
 	}
 	room.hostToken = token;
 	return { ok: true };
@@ -63,12 +63,12 @@ export function claimHost(room, token) {
  * @returns {{ ok: boolean, player?: object, error?: string }}
  */
 export function joinPlayer(room, { token, name, color }, makeId) {
-	if (!room.hostToken) return { ok: false, error: "Partie introuvable." };
+	if (!room.hostToken) return { ok: false, error: "not-found" };
 
 	const cleanName = String(name ?? "")
 		.trim()
 		.slice(0, NAME_MAX_LENGTH);
-	if (!cleanName) return { ok: false, error: "Pseudo manquant." };
+	if (!cleanName) return { ok: false, error: "name-missing" };
 
 	const existing = room.players.find((p) => p.token === token);
 	if (existing) {
@@ -77,7 +77,7 @@ export function joinPlayer(room, { token, name, color }, makeId) {
 		existing.connected = true;
 		return { ok: true, player: existing };
 	}
-	if (room.players.length >= MAX_PLAYERS) return { ok: false, error: "Partie complète." };
+	if (room.players.length >= MAX_PLAYERS) return { ok: false, error: "full" };
 
 	const player = {
 		id: makeId(),

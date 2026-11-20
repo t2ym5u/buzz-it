@@ -21,7 +21,7 @@ Messages JSON. Heures en millisecondes, sur l'horloge du serveur sauf mention.
 | type       | champs | sens |
 |------------|--------|------|
 | `welcome`  | `role`, `playerId?` | annonce acceptée |
-| `rejected` | `message` | annonce refusée, la connexion est fermée |
+| `rejected` | `code` | annonce refusée, la connexion est fermée ; `code` : `host-taken`, `not-found`, `name-missing`, `full`, `bad-token` (traduit par le client) |
 | `pong`     | `t`, `server` | sert à estimer le décalage d'horloge |
 | `state`    | `state` | instantané complet, diffusé à chaque changement |
 

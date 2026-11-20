@@ -6,6 +6,7 @@ import ThemePicker from "$lib/components/ThemePicker.svelte";
 import Toast from "$lib/components/Toast.svelte";
 import { makeRoomCode, ROOM_CODE } from "$lib/constants.js";
 import { hostAction } from "$lib/hostAction.js";
+import { seconds, t } from "$lib/i18n/index.svelte.js";
 import { RoomConnection } from "$lib/net/room.svelte.js";
 import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
 import { keepScreenOn } from "$lib/wakelock.js";
@@ -18,7 +19,7 @@ onMount(() => {
 	if (!ROOM_CODE.test(code)) {
 		// Même page : le composant reste monté, on continue avec le nouveau code.
 		code = makeRoomCode();
-		goto(`/animer?code=${code}`, { replaceState: true });
+		goto(`/host?code=${code}`, { replaceState: true });
 	}
 	joinUrl = `${location.origin}/?s=${code}`;
 	conn = new RoomConnection({ code, role: "host" });
@@ -49,12 +50,10 @@ let ranking = $derived.by(() => {
 });
 let winner = $derived(ranking[0]?.player ?? null);
 
-const seconds = (ms) => (ms / 1000).toFixed(3);
-
 /** Action principale de l'écran : la même pour le bouton et la barre d'espace. */
 let mainAction = $derived.by(() => {
 	const action = online ? hostAction(conn.state) : null;
-	return action && { label: action.label, run: () => conn[action.kind]() };
+	return action && { label: t(`action.${action.kind}`), run: () => conn[action.kind]() };
 });
 
 function onKeydown(e) {
@@ -67,7 +66,7 @@ let toastMsg = $state("");
 async function copyLink() {
 	try {
 		await navigator.clipboard.writeText(joinUrl);
-		toastMsg = "LIEN COPIÉ !";
+		toastMsg = t("host.copied");
 	} catch {
 		toastMsg = joinUrl;
 	}
@@ -80,16 +79,16 @@ async function copyLink() {
 <div class="screen active">
   {#if conn?.status === "rejected"}
     <div class="lobby-wrap">
-      <div class="lobby-status">{conn.error}</div>
-      <a class="btn-primary" href="/animer" data-sveltekit-reload>CRÉER UNE AUTRE PARTIE</a>
+      <div class="lobby-status">{t(`error.${conn.error}`)}</div>
+      <a class="btn-primary" href="/host" data-sveltekit-reload>{t("host.another")}</a>
     </div>
   {:else}
     <div class="host-wrap">
       <header class="host-header">
-        <span class="small-label">PARTIE <strong>{conn?.code ?? ""}</strong></span>
-        {#if phase === "playing"}<span class="small-label">MANCHE {round.n}</span>{/if}
+        <span class="small-label">{t("game.room")} <strong>{conn?.code ?? ""}</strong></span>
+        {#if phase === "playing"}<span class="small-label">{t("game.round", { n: round.n })}</span>{/if}
         <span class="small-label">
-          {#if conn?.status === "offline"}RECONNEXION…{:else if !online}CONNEXION…{:else}{players.filter((p) => p.connected).length} JOUEUR(S){/if}
+          {#if conn?.status === "offline"}{t("game.reconnecting")}{:else if !online}{t("game.connecting")}{:else}{t("game.players", { n: players.filter((p) => p.connected).length })}{/if}
         </span>
       </header>
 
@@ -97,9 +96,9 @@ async function copyLink() {
         <section class="join">
           {#if joinUrl}<QrCode text={joinUrl} size={220} />{/if}
           <div class="join-text">
-            <span class="lobby-label">SCANNE OU VA SUR {joinUrl.replace(/^https?:\/\//, "").replace(/\/\?.*$/, "")}</span>
+            <span class="lobby-label">{t("host.scan", { url: joinUrl.replace(/^https?:\/\//, "").replace(/\/\?.*$/, "") })}</span>
             <div class="session-code">{conn?.code ?? ""}</div>
-            <button class="btn-copy" onclick={copyLink}>COPIER LE LIEN</button>
+            <button class="btn-copy" onclick={copyLink}>{t("host.copy")}</button>
           </div>
         </section>
         {#if online}
@@ -110,15 +109,15 @@ async function copyLink() {
           {#if winner}
             <div class="result-badge" style:background={winner.color} style:box-shadow={`0 0 40px ${winner.color}`}></div>
             <div class="result-name" style:color={winner.color}>{winner.name}</div>
-            <div class="result-delta">EN {seconds(ranking[0].sinceOpen)} S</div>
+            <div class="result-delta">{t("host.after", { s: seconds(ranking[0].sinceOpen) })}</div>
           {:else}
-            <div class="result-name">PERSONNE</div>
+            <div class="result-name">{t("host.nobody")}</div>
           {/if}
         </section>
       {:else}
         <section class="stage">
           <div class="stage-status" class:live={round.status !== "locked"}>
-            {round.status === "locked" ? "BUZZERS FERMÉS" : "BUZZERS OUVERTS"}
+            {round.status === "locked" ? t("host.locked") : t("host.open")}
           </div>
         </section>
       {/if}
@@ -142,13 +141,13 @@ async function copyLink() {
             <span class="peer-dot" style:background={p.color}></span>{p.name}
           </div>
         {:else}
-          <div class="lobby-status">En attente de joueurs…</div>
+          <div class="lobby-status">{t("host.waiting")}</div>
         {/each}
       </div>
 
       {#if mainAction}
         <button class="btn-primary main" onclick={mainAction.run}>
-          {mainAction.label} <span class="key">ESPACE</span>
+          {mainAction.label} <span class="key">{t("host.space")}</span>
         </button>
       {/if}
     </div>

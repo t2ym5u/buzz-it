@@ -6,6 +6,7 @@ import QrCode from "$lib/components/QrCode.svelte";
 import ThemePicker from "$lib/components/ThemePicker.svelte";
 import { ROOM_CODE } from "$lib/constants.js";
 import { hostAction } from "$lib/hostAction.js";
+import { ordinal, t } from "$lib/i18n/index.svelte.js";
 import { localNow } from "$lib/net/clock.js";
 import { RoomConnection } from "$lib/net/room.svelte.js";
 import { loadProfile } from "$lib/profile.js";
@@ -22,10 +23,10 @@ onMount(() => {
 	const code = new URLSearchParams(location.search).get("code")?.toUpperCase() ?? "";
 	const profile = loadProfile();
 	if (!ROOM_CODE.test(code) || !profile.name) {
-		goto(`/?s=${code}`, { replaceState: true });
+		goto(`/join?code=${code}`, { replaceState: true });
 		return;
 	}
-	pilot = new URLSearchParams(location.search).get("pilote") === "1";
+	pilot = new URLSearchParams(location.search).get("pilot") === "1";
 	joinUrl = `${location.origin}/?s=${code}`;
 	conn = new RoomConnection({ code, role: "player", ...profile, control: pilot });
 	const release = keepScreenOn();
@@ -66,13 +67,13 @@ let myRank = $derived(
 );
 
 let hint = $derived.by(() => {
-	if (!conn || conn.status === "connecting") return "CONNEXION…";
-	if (conn.status === "offline") return "RECONNEXION…";
-	if (!conn.state?.hostConnected) return "ANIMATEUR DÉCONNECTÉ";
-	if (conn.state.phase === "lobby") return pilot ? "" : "EN ATTENTE DU LANCEMENT";
-	if (round.status === "locked") return "ATTENDS L'OUVERTURE";
-	if (hasBuzzed) return "BUZZÉ !";
-	if (canBuzz) return "VAS-Y !";
+	if (!conn || conn.status === "connecting") return t("game.connecting");
+	if (conn.status === "offline") return t("game.reconnecting");
+	if (!conn.state?.hostConnected) return t("play.hostAway");
+	if (conn.state.phase === "lobby") return pilot ? "" : t("play.waitStart");
+	if (round.status === "locked") return t("play.waitOpen");
+	if (hasBuzzed) return t("play.buzzed");
+	if (canBuzz) return t("play.go");
 	return "";
 });
 
@@ -97,19 +98,19 @@ function press(e) {
 <div class="screen active">
   {#if conn?.status === "rejected"}
     <div class="lobby-wrap">
-      <div class="lobby-status">{conn.error}</div>
-      <a class="btn-primary" href="/">RETOUR</a>
+      <div class="lobby-status">{t(`error.${conn.error}`)}</div>
+      <a class="btn-primary" href="/">{t("play.back")}</a>
     </div>
   {:else}
     <div class="game-wrap">
       <div class="game-info">
-        <span class="small-label">PARTIE {conn?.code ?? ""}</span>
+        <span class="small-label">{t("game.room")} {conn?.code ?? ""}</span>
         {#if me}
           <span class="small-label me">
             <span class="peer-dot" style:background={me.color}></span>{me.name}
           </span>
         {/if}
-        {#if round}<span class="small-label">MANCHE {round.n}</span>{/if}
+        {#if round}<span class="small-label">{t("game.round", { n: round.n })}</span>{/if}
       </div>
 
       {#if winner}
@@ -121,12 +122,12 @@ function press(e) {
               style:box-shadow={`0 0 40px ${winner.color}`}
             ></div>
             <div class="result-name" style:color={winner.color}>
-              {winner.id === conn.playerId ? "GAGNÉ !" : winner.name}
+              {winner.id === conn.playerId ? t("play.won") : winner.name}
             </div>
             {#if myRank > 1}
-              <div class="result-delta">TU ES {myRank}ᵉ</div>
+              <div class="result-delta">{t("play.rank", { rank: ordinal(myRank) })}</div>
             {:else if myRank === 0}
-              <div class="result-delta">TU N'AS PAS BUZZÉ</div>
+              <div class="result-delta">{t("play.noBuzz")}</div>
             {/if}
           </div>
         </div>
@@ -157,7 +158,7 @@ function press(e) {
 
       <div class="game-controls">
         {#if action}
-          <button class="btn-primary pilot-btn" onclick={() => conn[action.kind]()}>{action.label}</button>
+          <button class="btn-primary pilot-btn" onclick={() => conn[action.kind]()}>{t(`action.${action.kind}`)}</button>
         {:else}
           <span class="small-label">{hint}</span>
         {/if}

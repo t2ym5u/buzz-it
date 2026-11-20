@@ -28,13 +28,19 @@ pnpm deploy       # build + wrangler deploy (compte Cloudflare de l'utilisateur,
   rien d'autre que des constantes.
 - `src/lib/net/room.svelte.js` : connexion client (reconnexion, jeton d'appareil,
   ping) ; `src/lib/net/clock.js` : décalage d'horloge client → serveur.
-- Pages : `/` (rejoindre ou créer), `/jouer?code=` (téléphone joueur ;
-  `&pilote=1` : le joueur a créé la partie et la pilote aussi), `/animer?code=`
-  (écran animateur). `src/lib/hostAction.js` donne l'action suivante du pilote.
+- Adresses en anglais. Accueil en étapes, une adresse par étape (le retour
+  du téléphone marche) : `/` (rejoindre ou créer ; `/?s=CODE`, lien du QR
+  code, mène à `/join`), `/join?code=`, `/create`, `/create/player`.
+- Pages de partie : `/play?code=` (téléphone joueur ; `&pilot=1` : le joueur
+  a créé la partie et la pilote aussi), `/host?code=` (écran animateur). `src/lib/hostAction.js` donne l'action suivante du pilote.
 - Thèmes : `src/lib/themes.js` (liste, polices) et `src/app.css` (variables
   sous `[data-theme="…"]`). Le thème est dans l'état de la partie ; une couleur
   ou une police propre à un thème passe par une variable CSS, jamais en dur
   dans une page.
+- Langues FR/EN : `src/lib/i18n/` (dictionnaire `messages.js`, `t()`).
+  La langue est propre à chaque appareil. Aucun texte affiché en dur dans une
+  page ou un composant : une clé dans les deux langues (test
+  `messages.test.js`). Le serveur n'envoie que des codes d'erreur.
 - Protocole des messages : `docs/PROTOCOL.md`.
 
 ## Règles du projet

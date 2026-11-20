@@ -1,7 +1,8 @@
 /**
  * Thèmes visuels. Les couleurs et polices sont dans src/app.css, sous
  * [data-theme="<id>"] ; ici, la liste, les polices à charger et deux
- * couleurs d'aperçu pour le sélecteur de l'animateur.
+ * couleurs d'aperçu pour le sélecteur de l'animateur. Noms : theme.<id>
+ * dans src/lib/i18n/messages.js.
  *
  * Ce module est importé par le serveur (validation de l'id) : il ne doit
  * toucher au DOM que dans applyTheme().
@@ -9,28 +10,24 @@
 export const DEFAULT_THEME = "arcade";
 
 export const THEMES = [
-	{ id: "arcade", label: "Arcade", preview: ["#0a0a0a", "#f5c400"], fonts: null },
+	{ id: "arcade", preview: ["#0a0a0a", "#f5c400"], fonts: null },
 	{
 		id: "plateau",
-		label: "Plateau télé",
 		preview: ["#0b1640", "#ffc531"],
 		fonts: "family=Anton&family=Barlow:wght@500;700",
 	},
 	{
 		id: "pop",
-		label: "Pop",
 		preview: ["#ffe14d", "#ff4f9a"],
 		fonts: "family=Fredoka:wght@500;600;700",
 	},
 	{
 		id: "neon",
-		label: "Néon",
 		preview: ["#05030c", "#ff2bd6"],
 		fonts: "family=Bungee&family=Space+Grotesk:wght@500;700",
 	},
 	{
 		id: "bistrot",
-		label: "Quiz de bistrot",
 		preview: ["#1f2b24", "#f3d27a"],
 		fonts: "family=Caveat+Brush&family=Work+Sans:wght@500;600",
 	},
