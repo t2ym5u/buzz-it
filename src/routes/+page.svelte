@@ -29,6 +29,13 @@ function join() {
 function host() {
 	goto(`/animer?code=${makeRoomCode()}`);
 }
+
+// Créer la partie depuis son téléphone et jouer aussi : il faut un pseudo.
+function createAndPlay() {
+	if (!name.trim()) return;
+	saveProfile({ name: name.trim(), color });
+	goto(`/jouer?code=${makeRoomCode()}&pilote=1`);
+}
 </script>
 
 <div class="screen active">
@@ -84,6 +91,29 @@ function host() {
       <button class="btn-primary" type="submit" disabled={!canJoin}>REJOINDRE</button>
     </form>
 
-    <button class="btn-ghost" type="button" onclick={host}>CRÉER UNE PARTIE — ÉCRAN ANIMATEUR</button>
+    <div class="create">
+      <span class="field-label">OU CRÉER UNE PARTIE</span>
+      <button class="btn-secondary" type="button" disabled={!name.trim()} onclick={createAndPlay}>
+        JE JOUE ET J'ANIME
+      </button>
+      <button class="btn-ghost" type="button" onclick={host}>ÉCRAN ANIMATEUR (TÉLÉ, TABLETTE)</button>
+    </div>
   </div>
 </div>
+
+<style>
+  .create {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .create .field-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+  }
+  .create button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+</style>

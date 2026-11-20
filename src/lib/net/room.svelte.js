@@ -48,10 +48,13 @@ export class RoomConnection {
 	#retryTimer = null;
 	#pingTimer = null;
 
-	/** @param {{ code: string, role: 'host' | 'player', name?: string, color?: string }} opts */
-	constructor({ code, role, name, color }) {
+	/**
+	 * @param {{ code: string, role: 'host' | 'player', name?: string, color?: string,
+	 *   control?: boolean }} opts `control` : un joueur qui pilote aussi la partie
+	 */
+	constructor({ code, role, name, color, control = false }) {
 		this.code = code;
-		this.hello = { type: "hello", role, token: deviceToken(), name, color };
+		this.hello = { type: "hello", role, token: deviceToken(), name, color, control };
 		document.addEventListener("visibilitychange", this.#onVisible);
 		this.#connect();
 	}

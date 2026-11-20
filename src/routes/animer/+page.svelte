@@ -4,6 +4,7 @@ import { goto } from "$app/navigation";
 import QrCode from "$lib/components/QrCode.svelte";
 import Toast from "$lib/components/Toast.svelte";
 import { makeRoomCode, ROOM_CODE } from "$lib/constants.js";
+import { hostAction } from "$lib/hostAction.js";
 import { RoomConnection } from "$lib/net/room.svelte.js";
 import { keepScreenOn } from "$lib/wakelock.js";
 
@@ -47,12 +48,8 @@ const seconds = (ms) => (ms / 1000).toFixed(3);
 
 /** Action principale de l'écran : la même pour le bouton et la barre d'espace. */
 let mainAction = $derived.by(() => {
-	if (!online) return null;
-	if (phase === "lobby")
-		return players.length > 0 ? { label: "LANCER LA PARTIE", run: () => conn.start() } : null;
-	if (round.status === "locked") return { label: "OUVRIR LES BUZZERS", run: () => conn.open() };
-	if (round.status === "done") return { label: "MANCHE SUIVANTE", run: () => conn.next() };
-	return null;
+	const action = online ? hostAction(conn.state) : null;
+	return action && { label: action.label, run: () => conn[action.kind]() };
 });
 
 function onKeydown(e) {

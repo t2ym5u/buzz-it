@@ -8,11 +8,12 @@ Messages JSON. Heures en millisecondes, sur l'horloge du serveur sauf mention.
 | type    | qui      | champs                         | effet |
 |---------|----------|--------------------------------|-------|
 | `hello` | tous     | `role` (`host`/`player`), `token`, `name`, `color` | s'annonce ; même `token` = même place après une coupure |
+| | | `control` (joueur, facultatif) | le joueur pilote aussi la partie (prend la place d'animateur) |
 | `ping`  | tous     | `t` (heure locale)             | répond `pong` |
 | `buzz`  | joueur   | `at` (heure d'appui estimée sur l'horloge serveur) | enregistre le buzz |
-| `start` | animateur | —                             | lobby → partie, manche 1 fermée |
-| `open`  | animateur | —                             | ouvre les buzzers à `maintenant + OPEN_DELAY_MS` |
-| `next`  | animateur | —                             | manche suivante, buzzers fermés |
+| `start` | pilote | —                             | lobby → partie, manche 1 fermée |
+| `open`  | pilote | —                             | ouvre les buzzers à `maintenant + OPEN_DELAY_MS` |
+| `next`  | pilote | —                             | manche suivante, buzzers fermés |
 
 ## Serveur → client
 
@@ -27,3 +28,7 @@ Messages JSON. Heures en millisecondes, sur l'horloge du serveur sauf mention.
 round: { n, status, openedAt, winnerId, buzzedIds, buzzes: [{ playerId, sinceOpen }] } }`.
 `status` : `locked` → `open` → `deciding` (premier buzz reçu, attente des
 retardataires) → `done`. `buzzes` (classement) n'est rempli qu'à `done`.
+
+« Pilote » : l'écran animateur, ou le joueur annoncé avec `control: true`.
+Une partie n'a qu'un pilote (un seul jeton). `hostConnected` vaut vrai quand
+le pilote est connecté.

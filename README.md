@@ -5,6 +5,9 @@ crée la partie et affiche un QR code ; les joueurs le scannent et buzzent depui
 leur téléphone. Le serveur désigne qui a appuyé en premier, en compensant la
 latence réseau de chacun.
 
+Sans écran animateur, un joueur peut créer la partie depuis son téléphone
+(« Je joue et j'anime ») : il buzze comme les autres et lance les manches.
+
 ## Lancer en local
 
 ```bash

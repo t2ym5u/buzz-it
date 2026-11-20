@@ -28,8 +28,9 @@ pnpm deploy       # build + wrangler deploy (compte Cloudflare de l'utilisateur,
   rien d'autre que des constantes.
 - `src/lib/net/room.svelte.js` : connexion client (reconnexion, jeton d'appareil,
   ping) ; `src/lib/net/clock.js` : décalage d'horloge client → serveur.
-- Pages : `/` (rejoindre), `/jouer?code=` (téléphone joueur), `/animer?code=`
-  (écran animateur).
+- Pages : `/` (rejoindre ou créer), `/jouer?code=` (téléphone joueur ;
+  `&pilote=1` : le joueur a créé la partie et la pilote aussi), `/animer?code=`
+  (écran animateur). `src/lib/hostAction.js` donne l'action suivante du pilote.
 - Protocole des messages : `docs/PROTOCOL.md`.
 
 ## Règles du projet

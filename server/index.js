@@ -50,7 +50,7 @@ export class BuzzRoom extends Server {
 			return;
 		}
 
-		const { role, playerId } = conn.state ?? {};
+		const { role, playerId, controls } = conn.state ?? {};
 		if (role === "player" && msg.type === "buzz") {
 			const { scheduleDecisionAt } = buzz(this.room, playerId, msg.at, now);
 			if (scheduleDecisionAt !== null) {
@@ -58,11 +58,11 @@ export class BuzzRoom extends Server {
 					if (decide(this.room, Date.now())) this.changed();
 				}, scheduleDecisionAt - now);
 			}
-		} else if (role === "host" && msg.type === "start") {
+		} else if (controls && msg.type === "start") {
 			startGame(this.room);
-		} else if (role === "host" && msg.type === "open") {
+		} else if (controls && msg.type === "open") {
 			openBuzzers(this.room, now);
-		} else if (role === "host" && msg.type === "next") {
+		} else if (controls && msg.type === "next") {
 			nextRound(this.room);
 		} else {
 			return;
@@ -70,19 +70,28 @@ export class BuzzRoom extends Server {
 		await this.changed();
 	}
 
-	async hello(conn, { role, token, name, color }) {
+	/**
+	 * `controls` : la connexion pilote la partie (lancer, ouvrir, manche
+	 * suivante). C'est le cas de l'écran animateur, et d'un joueur qui a créé
+	 * la partie depuis son téléphone (`control: true`) : il prend alors la place
+	 * d'animateur avec le même jeton.
+	 */
+	async hello(conn, { role, token, name, color, control }) {
 		if (typeof token !== "string" || token.length < 16 || token.length > 64) {
 			return this.reject(conn, "Jeton invalide.");
 		}
-		if (role === "host") {
+		const controls = role === "host" || control === true;
+		if (controls) {
 			const res = claimHost(this.room, token);
 			if (!res.ok) return this.reject(conn, res.error);
-			conn.setState({ role: "host" });
+		}
+		if (role === "host") {
+			conn.setState({ role: "host", controls });
 			conn.send(JSON.stringify({ type: "welcome", role: "host" }));
 		} else {
 			const res = joinPlayer(this.room, { token, name, color }, () => crypto.randomUUID());
 			if (!res.ok) return this.reject(conn, res.error);
-			conn.setState({ role: "player", playerId: res.player.id });
+			conn.setState({ role: "player", playerId: res.player.id, controls });
 			conn.send(JSON.stringify({ type: "welcome", role: "player", playerId: res.player.id }));
 		}
 		await this.changed();
@@ -114,7 +123,7 @@ export class BuzzRoom extends Server {
 	/** Diffuse l'instantané et sauvegarde la salle. */
 	async changed() {
 		let hostConnected = false;
-		for (const c of this.getConnections()) if (c.state?.role === "host") hostConnected = true;
+		for (const c of this.getConnections()) if (c.state?.controls) hostConnected = true;
 		this.broadcast(JSON.stringify({ type: "state", state: snapshot(this.room, hostConnected) }));
 		await this.ctx.storage.put("room", this.room);
 		await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);

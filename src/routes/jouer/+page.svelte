@@ -2,13 +2,17 @@
 import { onMount } from "svelte";
 import { goto } from "$app/navigation";
 import { playBuzzSound, vibrate } from "$lib/audio.js";
+import QrCode from "$lib/components/QrCode.svelte";
 import { ROOM_CODE } from "$lib/constants.js";
+import { hostAction } from "$lib/hostAction.js";
 import { localNow } from "$lib/net/clock.js";
 import { RoomConnection } from "$lib/net/room.svelte.js";
 import { loadProfile } from "$lib/profile.js";
 import { keepScreenOn } from "$lib/wakelock.js";
 
 let conn = $state(null);
+let pilot = $state(false); // ce téléphone a créé la partie et la pilote
+let joinUrl = $state("");
 let armedRound = $state(null); // manche dont l'heure d'ouverture est passée
 let pressedRound = $state(null); // manche où l'on a déjà appuyé
 
@@ -19,7 +23,9 @@ onMount(() => {
 		goto(`/?s=${code}`, { replaceState: true });
 		return;
 	}
-	conn = new RoomConnection({ code, role: "player", ...profile });
+	pilot = new URLSearchParams(location.search).get("pilote") === "1";
+	joinUrl = `${location.origin}/?s=${code}`;
+	conn = new RoomConnection({ code, role: "player", ...profile, control: pilot });
 	const release = keepScreenOn();
 	return () => {
 		release();
@@ -58,12 +64,15 @@ let hint = $derived.by(() => {
 	if (!conn || conn.status === "connecting") return "CONNEXION…";
 	if (conn.status === "offline") return "RECONNEXION…";
 	if (!conn.state?.hostConnected) return "ANIMATEUR DÉCONNECTÉ";
-	if (conn.state.phase === "lobby") return "EN ATTENTE DU LANCEMENT";
+	if (conn.state.phase === "lobby") return pilot ? "" : "EN ATTENTE DU LANCEMENT";
 	if (round.status === "locked") return "ATTENDS L'OUVERTURE";
 	if (hasBuzzed) return "BUZZÉ !";
 	if (canBuzz) return "VAS-Y !";
 	return "";
 });
+
+let action = $derived(pilot && conn?.status === "online" ? hostAction(conn.state) : null);
+let inLobby = $derived(conn?.state?.phase === "lobby");
 
 let pressed = $state(false);
 
@@ -118,18 +127,34 @@ function press(e) {
         </div>
       {/if}
 
-      <button
-        class="buzz-btn"
-        class:pressed
-        class:disabled={!canBuzz}
-        onpointerdown={press}
-        onclick={press}
-      >
-        <span class="buzz-label">BUZZ</span>
-      </button>
+      {#if pilot && inLobby}
+        <div class="pilot-lobby">
+          <QrCode text={joinUrl} size={180} />
+          <div class="session-code">{conn.code}</div>
+          <div class="lobby-peers">
+            {#each players as p (p.id)}
+              <div class="peer-chip"><span class="peer-dot" style:background={p.color}></span>{p.name}</div>
+            {/each}
+          </div>
+        </div>
+      {:else}
+        <button
+          class="buzz-btn"
+          class:pressed
+          class:disabled={!canBuzz}
+          onpointerdown={press}
+          onclick={press}
+        >
+          <span class="buzz-label">BUZZ</span>
+        </button>
+      {/if}
 
       <div class="game-controls">
-        <span class="small-label">{hint}</span>
+        {#if action}
+          <button class="btn-primary pilot-btn" onclick={() => conn[action.kind]()}>{action.label}</button>
+        {:else}
+          <span class="small-label">{hint}</span>
+        {/if}
       </div>
     </div>
   {/if}
@@ -140,6 +165,24 @@ function press(e) {
     display: flex;
     align-items: center;
     gap: 0.4rem;
+  }
+  .pilot-lobby {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .pilot-lobby .lobby-peers {
+    justify-content: center;
+  }
+  /* Au-dessus du résultat, pour enchaîner les manches. */
+  .game-controls {
+    z-index: 20;
+    padding: 0 1rem;
+  }
+  .pilot-btn {
+    width: 100%;
+    max-width: 360px;
   }
   a.btn-primary {
     text-align: center;
