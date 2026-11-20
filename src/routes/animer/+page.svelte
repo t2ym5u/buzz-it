@@ -2,10 +2,12 @@
 import { onMount } from "svelte";
 import { goto } from "$app/navigation";
 import QrCode from "$lib/components/QrCode.svelte";
+import ThemePicker from "$lib/components/ThemePicker.svelte";
 import Toast from "$lib/components/Toast.svelte";
 import { makeRoomCode, ROOM_CODE } from "$lib/constants.js";
 import { hostAction } from "$lib/hostAction.js";
 import { RoomConnection } from "$lib/net/room.svelte.js";
+import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
 import { keepScreenOn } from "$lib/wakelock.js";
 
 let conn = $state(null);
@@ -26,6 +28,9 @@ onMount(() => {
 		conn.close();
 	};
 });
+
+// Le thème est choisi par le pilote et diffusé à tous par le serveur.
+$effect(() => applyTheme(conn?.state?.theme ?? DEFAULT_THEME));
 
 let phase = $derived(conn?.state?.phase ?? "lobby");
 let players = $derived(conn?.state?.players ?? []);
@@ -97,6 +102,9 @@ async function copyLink() {
             <button class="btn-copy" onclick={copyLink}>COPIER LE LIEN</button>
           </div>
         </section>
+        {#if online}
+          <ThemePicker current={conn.state?.theme} onPick={(id) => conn.setTheme(id)} />
+        {/if}
       {:else if round.status === "done"}
         <section class="stage">
           {#if winner}

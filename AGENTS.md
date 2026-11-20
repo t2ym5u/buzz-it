@@ -31,6 +31,10 @@ pnpm deploy       # build + wrangler deploy (compte Cloudflare de l'utilisateur,
 - Pages : `/` (rejoindre ou créer), `/jouer?code=` (téléphone joueur ;
   `&pilote=1` : le joueur a créé la partie et la pilote aussi), `/animer?code=`
   (écran animateur). `src/lib/hostAction.js` donne l'action suivante du pilote.
+- Thèmes : `src/lib/themes.js` (liste, polices) et `src/app.css` (variables
+  sous `[data-theme="…"]`). Le thème est dans l'état de la partie ; une couleur
+  ou une police propre à un thème passe par une variable CSS, jamais en dur
+  dans une page.
 - Protocole des messages : `docs/PROTOCOL.md`.
 
 ## Règles du projet

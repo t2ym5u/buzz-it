@@ -16,6 +16,7 @@ import {
 	nextRound,
 	openBuzzers,
 	setConnected,
+	setTheme,
 	snapshot,
 	startGame,
 } from "../src/lib/game/rules.js";
@@ -64,6 +65,8 @@ export class BuzzRoom extends Server {
 			openBuzzers(this.room, now);
 		} else if (controls && msg.type === "next") {
 			nextRound(this.room);
+		} else if (controls && msg.type === "theme") {
+			setTheme(this.room, msg.theme);
 		} else {
 			return;
 		}

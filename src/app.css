@@ -1,19 +1,161 @@
 /* ══════════════════════════════════════
-   BUZZ PWA — Styles
-   Aesthetic: Brutalist arcade / raw energy
+   BUZZ — Styles
+   Tout ce qui change d'un thème à l'autre passe par les variables
+   ci-dessous. Thème par défaut : Arcade. Les autres thèmes
+   (src/lib/themes.js) redéfinissent ces variables sous
+   [data-theme="…"], posé sur <html> par applyTheme().
    ══════════════════════════════════════ */
 
 :root {
 	--bg: #0a0a0a;
 	--surface: #141414;
 	--border: #2a2a2a;
+	--border-width: 1px;
 	--text: #f0ece0;
-	--text-muted: #666;
+	--text-muted: #8f8f8f;
+	--placeholder: #555;
 	--accent: #f5c400;
+	--accent-ink: #000;
+	--accent-shadow: #7a6200;
 	--danger: #ff3333;
 	--radius: 4px;
+	--chip-radius: 99px;
 	--font-display: "Black Ops One", cursive;
 	--font-mono: "DM Mono", monospace;
+	--title-shadow: 4px 4px 0 var(--accent-shadow);
+	--btn-radius: var(--radius);
+	--btn-border: none;
+	--btn-shadow: 3px 3px 0 var(--accent-shadow);
+	--btn-shadow-pressed: 1px 1px 0 var(--accent-shadow);
+	--overlay: rgba(0, 0, 0, 0.85);
+	--name-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+	--name-stroke: 0;
+	--buzz-bg: radial-gradient(circle at 35% 35%, #ff6633, #cc0000, #880000);
+	--buzz-border: 6px solid #ff3300;
+	--buzz-shadow:
+		0 0 0 3px #660000, 0 8px 0 6px #550000, 0 0 60px rgba(255, 50, 0, 0.3),
+		inset 0 -8px 20px rgba(0, 0, 0, 0.4), inset 0 4px 10px rgba(255, 150, 100, 0.2);
+	--buzz-shadow-pressed:
+		0 0 0 3px #660000, 0 3px 0 4px #550000, 0 0 80px rgba(255, 80, 0, 0.6),
+		inset 0 -4px 10px rgba(0, 0, 0, 0.5), inset 0 4px 10px rgba(255, 150, 100, 0.3);
+	--buzz-label: rgba(255, 255, 255, 0.95);
+	--buzz-label-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+	--buzz-label-stroke: 0;
+}
+
+/* Plateau télé : bleu nuit et or, titres condensés. */
+[data-theme="plateau"] {
+	--bg: #0b1640;
+	--surface: #13225c;
+	--border: #2d3f86;
+	--text: #ffffff;
+	--text-muted: #a9b4d8;
+	--placeholder: #6f7cab;
+	--accent: #ffc531;
+	--accent-ink: #1a1300;
+	--accent-shadow: #8a6400;
+	--radius: 10px;
+	--font-display: "Anton", sans-serif;
+	--font-mono: "Barlow", sans-serif;
+	--title-shadow: 0 6px 0 #0a2690;
+	--btn-radius: 99px;
+	--btn-shadow: 0 5px 0 var(--accent-shadow);
+	--btn-shadow-pressed: 0 2px 0 var(--accent-shadow);
+	--overlay: rgba(6, 13, 43, 0.9);
+	--name-shadow: 0 6px 0 #0a2690;
+	--buzz-bg: radial-gradient(circle at 38% 32%, #6f9bff, #1f4fe0 50%, #0a2690);
+	--buzz-border: 10px solid #ffc531;
+	--buzz-shadow: 0 0 0 4px #8a6400, 0 10px 0 6px #5c4300, 0 0 70px rgba(255, 197, 49, 0.45);
+	--buzz-shadow-pressed: 0 0 0 4px #8a6400, 0 4px 0 4px #5c4300, 0 0 90px rgba(255, 197, 49, 0.7);
+	--buzz-label: #ffffff;
+}
+
+/* Pop : fond jaune, contours noirs épais, ombres pleines. */
+[data-theme="pop"] {
+	--bg: #ffe14d;
+	--surface: #ffffff;
+	--border: #141414;
+	--border-width: 3px;
+	--text: #141414;
+	--text-muted: #4a4a4a;
+	--placeholder: #8a8a8a;
+	--accent: #ff4f9a;
+	--accent-ink: #141414;
+	--accent-shadow: #141414;
+	--radius: 16px;
+	--font-display: "Fredoka", sans-serif;
+	--font-mono: "Fredoka", sans-serif;
+	--title-shadow: 4px 4px 0 #141414;
+	--btn-border: 3px solid #141414;
+	--btn-shadow: 0 6px 0 #141414;
+	--btn-shadow-pressed: 0 2px 0 #141414;
+	--overlay: rgba(255, 225, 77, 0.94);
+	--name-shadow: none;
+	--name-stroke: 2px #141414;
+	--buzz-bg: #ff4f9a;
+	--buzz-border: 5px solid #141414;
+	--buzz-shadow: 0 12px 0 #141414;
+	--buzz-shadow-pressed: 0 4px 0 #141414;
+	--buzz-label: #ffffff;
+	--buzz-label-shadow: none;
+	--buzz-label-stroke: 2px #141414;
+}
+
+/* Néon : noir, néons rose et cyan. */
+[data-theme="neon"] {
+	--bg: #05030c;
+	--surface: #0b0718;
+	--border: #3a2a66;
+	--text: #f4ecff;
+	--text-muted: #a597cc;
+	--placeholder: #5d5280;
+	--accent: #22e4ff;
+	--accent-ink: #05030c;
+	--accent-shadow: rgba(34, 228, 255, 0.5);
+	--radius: 12px;
+	--font-display: "Bungee", sans-serif;
+	--font-mono: "Space Grotesk", sans-serif;
+	--title-shadow: 0 0 12px #22e4ff, 0 0 32px #22e4ff;
+	--btn-shadow: 0 0 20px var(--accent-shadow);
+	--btn-shadow-pressed: 0 0 32px var(--accent-shadow);
+	--overlay: rgba(5, 3, 12, 0.92);
+	--name-shadow: 0 0 14px currentColor, 0 0 40px currentColor;
+	--buzz-bg: radial-gradient(circle, #3a0a3a 0%, #12061f 70%);
+	--buzz-border: 4px solid #ff2bd6;
+	--buzz-shadow:
+		0 0 30px #ff2bd6, 0 0 80px rgba(255, 43, 214, 0.5), inset 0 0 40px rgba(255, 43, 214, 0.45);
+	--buzz-shadow-pressed:
+		0 0 40px #ff2bd6, 0 0 120px rgba(255, 43, 214, 0.8), inset 0 0 60px rgba(255, 43, 214, 0.7);
+	--buzz-label: #ffd6f6;
+	--buzz-label-shadow: 0 0 10px #ff2bd6, 0 0 24px #ff2bd6;
+}
+
+/* Quiz de bistrot : ardoise, craie et laiton. */
+[data-theme="bistrot"] {
+	--bg: #1f2b24;
+	--surface: #26342c;
+	--border: #4a5c50;
+	--text: #f1efe6;
+	--text-muted: #bcc8bf;
+	--placeholder: #7d8c82;
+	--accent: #f3d27a;
+	--accent-ink: #1f2b24;
+	--accent-shadow: #8a6a2a;
+	--radius: 8px;
+	--font-display: "Caveat Brush", cursive;
+	--font-mono: "Work Sans", sans-serif;
+	--title-shadow: none;
+	--btn-border: 3px solid #f1efe6;
+	--btn-shadow: none;
+	--btn-shadow-pressed: none;
+	--overlay: rgba(31, 43, 36, 0.94);
+	--name-shadow: none;
+	--buzz-bg: radial-gradient(circle at 40% 35%, #e8584a, #b8231a 60%, #7d140e);
+	--buzz-border: 12px solid #c9a24a;
+	--buzz-shadow: 0 0 0 3px #6e5420, 0 12px 0 3px #141c17;
+	--buzz-shadow-pressed: 0 0 0 3px #6e5420, 0 4px 0 3px #141c17;
+	--buzz-label: #fff6e6;
+	--buzz-label-shadow: none;
 }
 
 *,
@@ -73,7 +215,7 @@ body {
 	font-size: clamp(4rem, 18vw, 7rem);
 	line-height: 0.9;
 	color: var(--accent);
-	text-shadow: 4px 4px 0 #7a6200;
+	text-shadow: var(--title-shadow);
 	letter-spacing: -0.02em;
 }
 .title-sub {
@@ -102,7 +244,7 @@ body {
 
 input[type="text"] {
 	background: var(--surface);
-	border: 1px solid var(--border);
+	border: var(--border-width) solid var(--border);
 	border-radius: var(--radius);
 	color: var(--text);
 	font-family: var(--font-mono);
@@ -116,7 +258,7 @@ input[type="text"]:focus {
 	border-color: var(--accent);
 }
 input[type="text"]::placeholder {
-	color: #444;
+	color: var(--placeholder);
 }
 
 /* Color grid */
@@ -138,7 +280,7 @@ input[type="text"]::placeholder {
 	transform: scale(1.15);
 }
 .color-swatch.selected {
-	border-color: white;
+	border-color: var(--text);
 	transform: scale(1.2);
 	box-shadow: 0 0 0 2px var(--bg);
 }
@@ -146,23 +288,23 @@ input[type="text"]::placeholder {
 /* Buttons */
 .btn-primary {
 	background: var(--accent);
-	color: #000;
+	color: var(--accent-ink);
 	font-family: var(--font-display);
 	font-size: 1.1rem;
 	letter-spacing: 0.05em;
-	border: none;
-	border-radius: var(--radius);
+	border: var(--btn-border);
+	border-radius: var(--btn-radius);
 	padding: 1rem;
 	cursor: pointer;
 	transition:
 		transform 0.1s,
 		box-shadow 0.1s;
-	box-shadow: 3px 3px 0 #7a6200;
+	box-shadow: var(--btn-shadow);
 	width: 100%;
 }
 .btn-primary:active {
 	transform: translate(2px, 2px);
-	box-shadow: 1px 1px 0 #7a6200;
+	box-shadow: var(--btn-shadow-pressed);
 }
 .btn-primary:disabled {
 	opacity: 0.5;
@@ -176,7 +318,7 @@ input[type="text"]::placeholder {
 	font-family: var(--font-mono);
 	font-size: 0.75rem;
 	letter-spacing: 0.15em;
-	border: 1px solid var(--border);
+	border: var(--border-width) solid var(--border);
 	border-radius: var(--radius);
 	padding: 0.6rem 1.2rem;
 	cursor: pointer;
@@ -227,7 +369,7 @@ input[type="text"]::placeholder {
 }
 .btn-copy {
 	background: transparent;
-	border: 1px solid var(--border);
+	border: var(--border-width) solid var(--border);
 	color: var(--text-muted);
 	font-family: var(--font-mono);
 	font-size: 0.65rem;
@@ -256,8 +398,8 @@ input[type="text"]::placeholder {
 	align-items: center;
 	gap: 0.4rem;
 	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: 99px;
+	border: var(--border-width) solid var(--border);
+	border-radius: var(--chip-radius);
 	padding: 0.3rem 0.7rem;
 	font-size: 0.8rem;
 }
@@ -305,14 +447,9 @@ input[type="text"]::placeholder {
 	width: min(70vw, 70vh, 320px);
 	height: min(70vw, 70vh, 320px);
 	border-radius: 50%;
-	background: radial-gradient(circle at 35% 35%, #ff6633, #cc0000, #880000);
-	border: 6px solid #ff3300;
-	box-shadow:
-		0 0 0 3px #660000,
-		0 8px 0 6px #550000,
-		0 0 60px rgba(255, 50, 0, 0.3),
-		inset 0 -8px 20px rgba(0, 0, 0, 0.4),
-		inset 0 4px 10px rgba(255, 150, 100, 0.2);
+	background: var(--buzz-bg);
+	border: var(--buzz-border);
+	box-shadow: var(--buzz-shadow);
 	cursor: pointer;
 	display: flex;
 	align-items: center;
@@ -329,12 +466,7 @@ input[type="text"]::placeholder {
 .buzz-btn:active,
 .buzz-btn.pressed {
 	transform: translateY(5px);
-	box-shadow:
-		0 0 0 3px #660000,
-		0 3px 0 4px #550000,
-		0 0 80px rgba(255, 80, 0, 0.6),
-		inset 0 -4px 10px rgba(0, 0, 0, 0.5),
-		inset 0 4px 10px rgba(255, 150, 100, 0.3);
+	box-shadow: var(--buzz-shadow-pressed);
 }
 .buzz-btn.disabled {
 	filter: grayscale(0.6) brightness(0.5);
@@ -344,8 +476,9 @@ input[type="text"]::placeholder {
 .buzz-label {
 	font-family: var(--font-display);
 	font-size: clamp(2rem, 10vw, 3.5rem);
-	color: rgba(255, 255, 255, 0.95);
-	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+	color: var(--buzz-label);
+	text-shadow: var(--buzz-label-shadow);
+	-webkit-text-stroke: var(--buzz-label-stroke);
 	letter-spacing: 0.05em;
 	pointer-events: none;
 }
@@ -358,7 +491,7 @@ input[type="text"]::placeholder {
 	align-items: center;
 	justify-content: center;
 	z-index: 10;
-	background: rgba(0, 0, 0, 0.85);
+	background: var(--overlay);
 	backdrop-filter: blur(8px);
 	animation: fadeIn 0.3s ease;
 }
@@ -384,13 +517,14 @@ input[type="text"]::placeholder {
 	width: 90px;
 	height: 90px;
 	border-radius: 50%;
-	border: 4px solid rgba(255, 255, 255, 0.2);
+	border: 4px solid var(--border);
 }
 .result-name {
 	font-family: var(--font-display);
 	font-size: clamp(2.5rem, 12vw, 5rem);
 	line-height: 1;
-	text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+	text-shadow: var(--name-shadow);
+	-webkit-text-stroke: var(--name-stroke);
 }
 .result-delta {
 	font-size: 0.8rem;
@@ -451,7 +585,7 @@ input[type="text"]::placeholder {
 	left: 50%;
 	transform: translateX(-50%);
 	background: var(--surface);
-	border: 1px solid var(--border);
+	border: var(--border-width) solid var(--border);
 	color: var(--text);
 	font-family: var(--font-mono);
 	font-size: 0.75rem;

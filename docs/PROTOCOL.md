@@ -14,6 +14,7 @@ Messages JSON. Heures en millisecondes, sur l'horloge du serveur sauf mention.
 | `start` | pilote | —                             | lobby → partie, manche 1 fermée |
 | `open`  | pilote | —                             | ouvre les buzzers à `maintenant + OPEN_DELAY_MS` |
 | `next`  | pilote | —                             | manche suivante, buzzers fermés |
+| `theme` | pilote | `theme` (id de `src/lib/themes.js`) | change le thème de tous les écrans ; id inconnu ignoré |
 
 ## Serveur → client
 
@@ -24,7 +25,7 @@ Messages JSON. Heures en millisecondes, sur l'horloge du serveur sauf mention.
 | `pong`     | `t`, `server` | sert à estimer le décalage d'horloge |
 | `state`    | `state` | instantané complet, diffusé à chaque changement |
 
-`state` : `{ phase, hostConnected, players: [{ id, name, color, connected }],
+`state` : `{ phase, theme, hostConnected, players: [{ id, name, color, connected }],
 round: { n, status, openedAt, winnerId, buzzedIds, buzzes: [{ playerId, sinceOpen }] } }`.
 `status` : `locked` → `open` → `deciding` (premier buzz reçu, attente des
 retardataires) → `done`. `buzzes` (classement) n'est rempli qu'à `done`.

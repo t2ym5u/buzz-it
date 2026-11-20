@@ -3,11 +3,13 @@ import { onMount } from "svelte";
 import { goto } from "$app/navigation";
 import { playBuzzSound, vibrate } from "$lib/audio.js";
 import QrCode from "$lib/components/QrCode.svelte";
+import ThemePicker from "$lib/components/ThemePicker.svelte";
 import { ROOM_CODE } from "$lib/constants.js";
 import { hostAction } from "$lib/hostAction.js";
 import { localNow } from "$lib/net/clock.js";
 import { RoomConnection } from "$lib/net/room.svelte.js";
 import { loadProfile } from "$lib/profile.js";
+import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
 import { keepScreenOn } from "$lib/wakelock.js";
 
 let conn = $state(null);
@@ -32,6 +34,9 @@ onMount(() => {
 		conn.close();
 	};
 });
+
+// Le thème est choisi par le pilote et diffusé à tous par le serveur.
+$effect(() => applyTheme(conn?.state?.theme ?? DEFAULT_THEME));
 
 let round = $derived(conn?.state?.round ?? null);
 let players = $derived(conn?.state?.players ?? []);
@@ -129,13 +134,14 @@ function press(e) {
 
       {#if pilot && inLobby}
         <div class="pilot-lobby">
-          <QrCode text={joinUrl} size={180} />
+          <QrCode text={joinUrl} size={150} />
           <div class="session-code">{conn.code}</div>
           <div class="lobby-peers">
             {#each players as p (p.id)}
               <div class="peer-chip"><span class="peer-dot" style:background={p.color}></span>{p.name}</div>
             {/each}
           </div>
+          <ThemePicker current={conn.state?.theme} onPick={(id) => conn.setTheme(id)} />
         </div>
       {:else}
         <button

@@ -77,6 +77,9 @@ export class RoomConnection {
 	next() {
 		this.#send({ type: "next" });
 	}
+	setTheme(theme) {
+		this.#send({ type: "theme", theme });
+	}
 
 	close() {
 		this.#closed = true;

@@ -22,6 +22,7 @@
  * autres.
  */
 import { sanitizeColor } from "../constants.js";
+import { DEFAULT_THEME, isTheme } from "../themes.js";
 
 export const MAX_LATENCY_MS = 250;
 export const DECISION_DELAY_MS = 250;
@@ -33,6 +34,7 @@ export function createRoom() {
 	return {
 		hostToken: null,
 		phase: "lobby", // 'lobby' | 'playing'
+		theme: DEFAULT_THEME,
 		players: [], // { id, token, name, color, connected }
 		round: null,
 	};
@@ -91,6 +93,11 @@ export function joinPlayer(room, { token, name, color }, makeId) {
 export function setConnected(room, playerId, connected) {
 	const p = room.players.find((x) => x.id === playerId);
 	if (p) p.connected = connected;
+}
+
+/** Le pilote choisit le thème, à tout moment ; un id inconnu est ignoré. */
+export function setTheme(room, id) {
+	if (isTheme(id)) room.theme = id;
 }
 
 /** L'hôte lance la partie : première manche, buzzers fermés. */
@@ -152,6 +159,7 @@ export function snapshot(room, hostConnected) {
 	const round = room.round;
 	return {
 		phase: room.phase,
+		theme: room.theme ?? DEFAULT_THEME, // salles sauvegardées avant les thèmes
 		hostConnected,
 		players: room.players.map(({ id, name, color, connected }) => ({ id, name, color, connected })),
 		round: round && {

@@ -3,12 +3,14 @@ import { onMount } from "svelte";
 import { goto } from "$app/navigation";
 import { COLORS, makeRoomCode, ROOM_CODE } from "$lib/constants.js";
 import { loadProfile, saveProfile } from "$lib/profile.js";
+import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
 
 let name = $state("");
 let color = $state(COLORS[0]);
 let code = $state("");
 
 onMount(() => {
+	applyTheme(DEFAULT_THEME); // en revenant d'une partie
 	({ name, color } = loadProfile());
 	const s = new URLSearchParams(location.search).get("s")?.toUpperCase();
 	if (s && ROOM_CODE.test(s)) code = s;

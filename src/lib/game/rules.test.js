@@ -10,6 +10,7 @@ import {
 	nextRound,
 	OPEN_DELAY_MS,
 	openBuzzers,
+	setTheme,
 	snapshot,
 	startGame,
 } from "./rules.js";
@@ -163,5 +164,26 @@ describe("arbitrage du buzz", () => {
 		expect(room.round).toMatchObject({ n: 2, status: "locked", buzzes: [], winnerId: null });
 		buzz(room, ids[1], openedAt + 5000, openedAt + 5000);
 		expect(room.round.buzzes).toHaveLength(0);
+	});
+});
+
+describe("thème", () => {
+	it("part du thème par défaut et accepte un thème connu", () => {
+		const room = createRoom();
+		expect(snapshot(room, true).theme).toBe("arcade");
+		setTheme(room, "neon");
+		expect(snapshot(room, true).theme).toBe("neon");
+	});
+
+	it("ignore un thème inconnu", () => {
+		const room = createRoom();
+		setTheme(room, "<script>");
+		expect(room.theme).toBe("arcade");
+	});
+
+	it("donne le thème par défaut à une salle sauvegardée sans thème", () => {
+		const room = createRoom();
+		delete room.theme;
+		expect(snapshot(room, true).theme).toBe("arcade");
 	});
 });
