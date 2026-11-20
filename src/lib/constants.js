@@ -22,3 +22,12 @@ export const VALID_HEX = /^#[0-9A-Fa-f]{6}$/;
 export function sanitizeColor(c) {
 	return VALID_HEX.test(c) ? c : "#888888";
 }
+
+// Code de partie : 6 caractères sans 0/O ni 1/I pour éviter les confusions.
+export const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const ROOM_CODE = /^[A-HJ-NP-Z2-9]{6}$/;
+
+export function makeRoomCode() {
+	const bytes = crypto.getRandomValues(new Uint8Array(6));
+	return Array.from(bytes, (b) => ROOM_CODE_CHARS[b % ROOM_CODE_CHARS.length]).join("");
+}

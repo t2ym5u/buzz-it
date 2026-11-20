@@ -27,7 +27,16 @@
 		}
 	},
 	"files": {
-		"includes": ["src/**", "!.svelte-kit", "!build", "!node_modules"]
+		"includes": [
+			"src/**",
+			"server/**",
+			"*.js",
+			"*.json",
+			"*.jsonc",
+			"!.svelte-kit",
+			"!build",
+			"!node_modules"
+		]
 	},
 	"overrides": [
 		{

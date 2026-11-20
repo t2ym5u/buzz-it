@@ -1,77 +1,37 @@
-# BUZZ PWA
+# BUZZ
 
-Buzzer temps réel multi-joueurs, hébergeable sur Netlify.
+Buzzer multijoueur sur téléphone. Un écran animateur (télé, tablette, ordinateur)
+crée la partie et affiche un QR code ; les joueurs le scannent et buzzent depuis
+leur téléphone. Le serveur désigne qui a appuyé en premier, en compensant la
+latence réseau de chacun.
 
-## Structure
-
-```
-buzzer-pwa/
-├── index.html
-├── style.css
-├── app.js
-├── sw.js                      ← Service Worker (PWA offline)
-├── register-sw.js
-├── manifest.json
-├── netlify.toml
-├── network/
-│   ├── NetworkAdapter.js      ← Interface abstraite
-│   ├── WebRTCAdapter.js       ← Implémentation WebRTC/PeerJS (active)
-│   └── PartyKitAdapter.js     ← Stub PartyKit (migration future)
-└── icons/
-    ├── icon-192.png           ← À générer
-    └── icon-512.png           ← À générer
-```
-
-## Déploiement Netlify
-
-1. Glisser le dossier sur [app.netlify.com/drop](https://app.netlify.com/drop)
-2. Ou connecter un repo Git → déploiement automatique
-
-Aucune configuration serveur nécessaire. Le signaling WebRTC utilise
-les serveurs PeerJS publics (gratuits, pas de compte requis).
-
-## Générer les icônes PWA
-
-Utiliser un outil comme [pwa-asset-generator](https://github.com/elegantapp/pwa-asset-generator) :
+## Lancer en local
 
 ```bash
-npx pwa-asset-generator logo.png icons/
+pnpm install
+pnpm build && pnpm dev:server   # http://localhost:8787
 ```
 
-## Migrer vers PartyKit
+Pour développer l'interface avec rechargement : `pnpm dev` (port 5173) en plus
+de `pnpm dev:server`.
 
-1. Créer un projet PartyKit :
-   ```bash
-   npm create partykit@latest
-   npx partykit dev
-   ```
+Pour tester avec de vrais téléphones sur le même wifi, ouvrir
+`http://<ip-de-l-ordinateur>:8787` (ajouter `--ip 0.0.0.0` à `wrangler dev`).
+Le maintien de l'écran allumé exige HTTPS : il ne marche qu'une fois déployé.
 
-2. Implémenter le serveur (`party/index.ts`) — voir commentaires dans `PartyKitAdapter.js`
+## Déployer (Cloudflare)
 
-3. Déployer :
-   ```bash
-   npx partykit deploy
-   ```
+```bash
+npx wrangler login   # une fois
+pnpm deploy
+```
 
-4. Dans `PartyKitAdapter.js`, remplacer `PARTYKIT_HOST` par votre host
+## Équité du buzz
 
-5. Dans `app.js`, remplacer :
-   ```js
-   const adapter = new WebRTCAdapter();
-   // → par :
-   const adapter = new PartyKitAdapter();
-   ```
+- Chaque téléphone mesure le décalage entre son horloge et celle du serveur.
+- L'ouverture des buzzers est fixée un court instant dans le futur : tous les
+  téléphones s'activent au même moment.
+- Un buzz porte l'heure du toucher ; le serveur attend 250 ms après le premier
+  reçu pour recueillir les autres, puis classe par heure d'appui.
 
-C'est tout — le reste de l'app ne change pas.
-
-## Fonctionnalités
-
-- ✅ Buzzer temps réel (WebRTC P2P)
-- ✅ Affichage gagnant : couleur + nom
-- ✅ Mode animateur : log horodaté avec délais
-- ✅ WakeLock (écran anti-veille)
-- ✅ Vibration + son au buzz
-- ✅ PWA installable (manifest + service worker)
-- ✅ Lien de session partageable
-- ✅ Reset de manche
-- ✅ Architecture extensible (PartyKit ready)
+Détails : `src/lib/game/rules.js`, `docs/PROTOCOL.md`.

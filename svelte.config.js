@@ -8,12 +8,5 @@ export default {
 			fallback: "index.html",
 			precompress: false,
 		}),
-		prerender: {
-			handleHttpError: ({ path, message }) => {
-				// Les icônes PWA sont à générer séparément (pwa-asset-generator)
-				if (path.startsWith("/icons/")) return;
-				throw new Error(message);
-			},
-		},
 	},
 };
