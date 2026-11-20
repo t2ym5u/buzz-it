@@ -30,3 +30,14 @@ calcul.
 Sur `http://192.168.…`, le navigateur n'est pas en contexte sécurisé :
 `crypto.randomUUID`, le maintien d'écran et le presse-papiers sont absents.
 Utiliser `crypto.getRandomValues` et prévoir l'absence des deux autres.
+
+## Déploiement : VPN d'entreprise et compte Cloudflare (2026-11-20)
+
+- `wrangler deploy` échoue en « fetch failed » avec un VPN qui inspecte le
+  trafic (Netskope) : Node refuse le certificat du proxy
+  (`SELF_SIGNED_CERT_IN_CHAIN`). Couper le VPN, et refaire `wrangler login`
+  si le jeton a été obtenu à travers le proxy.
+- Erreur `code: 10034` : l'adresse e-mail du compte Cloudflare n'est pas
+  vérifiée. À régler dans le tableau de bord (Workers & Pages), pas ici.
+- `wrangler login` lancé avec `!` dans Claude Code expire après 120 s :
+  le lancer dans un terminal à part.
