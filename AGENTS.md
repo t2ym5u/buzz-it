@@ -20,6 +20,8 @@ pnpm deploy       # build + wrangler deploy (compte Cloudflare de l'utilisateur,
 
 ## Architecture
 
+- En ligne : https://buzz.izore.dev (domaine propre déclaré dans
+  `wrangler.jsonc`, l'adresse `*.workers.dev` est désactivée).
 - `server/index.js` : Worker Cloudflare. Sert `build/` et route
   `/parties/buzz-room/<CODE>` vers un Durable Object `BuzzRoom` (bibliothèque
   partyserver), une instance par partie.
