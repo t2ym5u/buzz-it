@@ -41,3 +41,9 @@ Utiliser `crypto.getRandomValues` et prévoir l'absence des deux autres.
   vérifiée. À régler dans le tableau de bord (Workers & Pages), pas ici.
 - `wrangler login` lancé avec `!` dans Claude Code expire après 120 s :
   le lancer dans un terminal à part.
+
+## `pnpm lint` qui lance eslint (2026-12-11)
+
+Le script `lint` appelle bien biome. Mais un hook d'agent (RTK) réécrit
+`pnpm lint` en commande eslint, qui échoue (« eslint not found »). Lancer
+`rtk proxy pnpm lint` ou `npx biome check .` pour vérifier le vrai lint.
