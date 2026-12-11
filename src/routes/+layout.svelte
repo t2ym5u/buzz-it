@@ -1,7 +1,7 @@
 <script>
 import { onMount } from "svelte";
 import "../app.css";
-import { i18n } from "$lib/i18n/index.svelte.js";
+import { i18n } from "#lib/i18n/index.svelte.js";
 
 let { children } = $props();
 

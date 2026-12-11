@@ -1,5 +1,5 @@
 <script>
-import { i18n, LANGS, setLang, t } from "$lib/i18n/index.svelte.js";
+import { i18n, LANGS, setLang, t } from "#lib/i18n/index.svelte.js";
 
 /** Barre fixe en haut à droite ; `before` s'affiche à gauche de FR/EN. */
 let { before } = $props();

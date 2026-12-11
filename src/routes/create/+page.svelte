@@ -1,6 +1,6 @@
 <script>
-import StepScreen from "$lib/components/StepScreen.svelte";
-import { t } from "$lib/i18n/index.svelte.js";
+import StepScreen from "#lib/components/StepScreen.svelte";
+import { t } from "#lib/i18n/index.svelte.js";
 </script>
 
 <StepScreen title={t("create.title")} back="/">

@@ -1,8 +1,8 @@
 <script>
 import { onMount } from "svelte";
-import LangSwitch from "$lib/components/LangSwitch.svelte";
-import { t } from "$lib/i18n/index.svelte.js";
-import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
+import LangSwitch from "#lib/components/LangSwitch.svelte";
+import { t } from "#lib/i18n/index.svelte.js";
+import { applyTheme, DEFAULT_THEME } from "#lib/themes.js";
 
 /** Écran d'une étape de l'accueil : titre, lien de retour et contenu. */
 let { title, back, children } = $props();

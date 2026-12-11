@@ -1,15 +1,15 @@
 <script>
 import { onMount } from "svelte";
+import QrCode from "#lib/components/QrCode.svelte";
+import ThemePicker from "#lib/components/ThemePicker.svelte";
+import Toast from "#lib/components/Toast.svelte";
+import { makeRoomCode, ROOM_CODE } from "#lib/constants.js";
+import { hostAction } from "#lib/hostAction.js";
+import { seconds, t } from "#lib/i18n/index.svelte.js";
+import { RoomConnection } from "#lib/net/room.svelte.js";
+import { applyTheme, DEFAULT_THEME } from "#lib/themes.js";
+import { keepScreenOn } from "#lib/wakelock.js";
 import { goto } from "$app/navigation";
-import QrCode from "$lib/components/QrCode.svelte";
-import ThemePicker from "$lib/components/ThemePicker.svelte";
-import Toast from "$lib/components/Toast.svelte";
-import { makeRoomCode, ROOM_CODE } from "$lib/constants.js";
-import { hostAction } from "$lib/hostAction.js";
-import { seconds, t } from "$lib/i18n/index.svelte.js";
-import { RoomConnection } from "$lib/net/room.svelte.js";
-import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
-import { keepScreenOn } from "$lib/wakelock.js";
 
 let conn = $state(null);
 let joinUrl = $state("");

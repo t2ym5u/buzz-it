@@ -1,10 +1,10 @@
 <script>
 import { onMount } from "svelte";
+import LangSwitch from "#lib/components/LangSwitch.svelte";
+import { ROOM_CODE } from "#lib/constants.js";
+import { t } from "#lib/i18n/index.svelte.js";
+import { applyTheme, DEFAULT_THEME } from "#lib/themes.js";
 import { goto } from "$app/navigation";
-import LangSwitch from "$lib/components/LangSwitch.svelte";
-import { ROOM_CODE } from "$lib/constants.js";
-import { t } from "$lib/i18n/index.svelte.js";
-import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
 
 onMount(() => {
 	applyTheme(DEFAULT_THEME); // en revenant d'une partie

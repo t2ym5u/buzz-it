@@ -1,7 +1,7 @@
 <script>
-import { COLORS } from "$lib/constants.js";
-import { NAME_MAX_LENGTH } from "$lib/game/rules.js";
-import { t } from "$lib/i18n/index.svelte.js";
+import { COLORS } from "#lib/constants.js";
+import { NAME_MAX_LENGTH } from "#lib/game/rules.js";
+import { t } from "#lib/i18n/index.svelte.js";
 
 let { name = $bindable(""), color = $bindable(COLORS[0]) } = $props();
 </script>

@@ -1,17 +1,17 @@
 <script>
 import { onMount } from "svelte";
+import { playBuzzSound, vibrate } from "#lib/audio.js";
+import QrCode from "#lib/components/QrCode.svelte";
+import ThemePicker from "#lib/components/ThemePicker.svelte";
+import { ROOM_CODE } from "#lib/constants.js";
+import { hostAction } from "#lib/hostAction.js";
+import { ordinal, t } from "#lib/i18n/index.svelte.js";
+import { localNow } from "#lib/net/clock.js";
+import { RoomConnection } from "#lib/net/room.svelte.js";
+import { loadProfile } from "#lib/profile.js";
+import { applyTheme, DEFAULT_THEME } from "#lib/themes.js";
+import { keepScreenOn } from "#lib/wakelock.js";
 import { goto } from "$app/navigation";
-import { playBuzzSound, vibrate } from "$lib/audio.js";
-import QrCode from "$lib/components/QrCode.svelte";
-import ThemePicker from "$lib/components/ThemePicker.svelte";
-import { ROOM_CODE } from "$lib/constants.js";
-import { hostAction } from "$lib/hostAction.js";
-import { ordinal, t } from "$lib/i18n/index.svelte.js";
-import { localNow } from "$lib/net/clock.js";
-import { RoomConnection } from "$lib/net/room.svelte.js";
-import { loadProfile } from "$lib/profile.js";
-import { applyTheme, DEFAULT_THEME } from "$lib/themes.js";
-import { keepScreenOn } from "$lib/wakelock.js";
 
 let conn = $state(null);
 let pilot = $state(false); // ce téléphone a créé la partie et la pilote
