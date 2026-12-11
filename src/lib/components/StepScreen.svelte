@@ -10,12 +10,15 @@ let { title, back, children } = $props();
 onMount(() => applyTheme(DEFAULT_THEME)); // en revenant d'une partie
 </script>
 
-<LangSwitch />
+<LangSwitch>
+  {#snippet before()}
+    <a class="btn-ghost back" href={back}>{t("step.back")}</a>
+  {/snippet}
+</LangSwitch>
 
 <div class="screen active">
   <div class="home-grid">
     <div class="step-head">
-      <a class="btn-ghost back" href={back}>{t("step.back")}</a>
       <h1 class="step-title">{title}</h1>
     </div>
     {@render children()}
@@ -30,7 +33,9 @@ onMount(() => applyTheme(DEFAULT_THEME)); // en revenant d'une partie
     gap: 1rem;
   }
   .back {
-    padding: 0.5rem 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     text-decoration: none;
   }
   .step-title {

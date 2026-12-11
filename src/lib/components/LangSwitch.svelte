@@ -1,7 +1,12 @@
 <script>
 import { i18n, LANGS, setLang, t } from "$lib/i18n/index.svelte.js";
+
+/** Barre fixe en haut à droite ; `before` s'affiche à gauche de FR/EN. */
+let { before } = $props();
 </script>
 
+<div class="top-bar">
+{@render before?.()}
 <div class="lang-switch" role="group" aria-label={t("lang.label")}>
   {#each LANGS as lang (lang)}
     <button
@@ -13,15 +18,21 @@ import { i18n, LANGS, setLang, t } from "$lib/i18n/index.svelte.js";
     >{lang.toUpperCase()}</button>
   {/each}
 </div>
+</div>
 
 <style>
-  .lang-switch {
+  .top-bar {
     position: fixed;
     top: 0.75rem;
     right: 0.75rem;
     display: flex;
-    gap: 0.25rem;
+    align-items: center;
+    gap: 0.5rem;
     z-index: 50;
+  }
+  .lang-switch {
+    display: flex;
+    gap: 0.25rem;
   }
   button {
     min-width: 44px;
