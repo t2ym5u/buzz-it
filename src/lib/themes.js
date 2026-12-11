@@ -31,6 +31,11 @@ export const THEMES = [
 		preview: ["#1f2b24", "#f3d27a"],
 		fonts: "family=Caveat+Brush&family=Work+Sans:wght@500;600",
 	},
+	{
+		id: "sobre",
+		preview: ["#ffffff", "#71717a"],
+		fonts: "family=Inter:wght@500;700;800",
+	},
 ];
 
 export const isTheme = (id) => THEMES.some((t) => t.id === id);
